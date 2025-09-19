@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.metric-card {
+    text-align: center;
+    margin-bottom: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.metric-card h6 {
+    margin-bottom: 0.5rem;
+    color: #6c757d;
+}
+.metric-card h3 {
+    margin-bottom: 0;
+    font-size: 1.8rem;
+    color: #2E86C1;
+}
+.card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    border: none;
+    border-radius: 10px;
+}
+.card-body {
+    padding: 20px;
+}
+.img-fluid {
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 5px;
+}
+.table {
+    background-color: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.table thead th {
+    background-color: #2E86C1;
+    color: white;
+    border: none;
+}
+.table tbody td {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Admin Dashboard</h2>
+    
+    <!-- Metrics Table -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Model Performance Metrics</h4>
+                    <table class="table table-bordered" style="background-color: #fff;">
+                        <thead style="background-color: #ff69b4; color: white;">
+                            <tr>
+                                <th>Accuracy</th>
+                                <th>Loss</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ metrics.accuracy }}</td>
+                                <td>{{ metrics.loss }}</td>
+                                <td>{{ metrics.precision }}</td>
+                                <td>{{ metrics.recall }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Training Progress Charts -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Model Accuracy Progress</h5>
+                    <img src="{{ url_for('static', filename='images/accuracy_plot.png') }}" class="img-fluid" alt="Accuracy Plot">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Model Loss Progress</h5>
+                    <img src="{{ url_for('static', filename='images/loss_plot.png') }}" class="img-fluid" alt="Loss Plot">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Model Precision Progress</h5>
+                    <img src="{{ url_for('static', filename='images/precision_plot.png') }}" class="img-fluid" alt="Precision Plot">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Model Recall Progress</h5>
+                    <img src="{{ url_for('static', filename='images/recall_plot.png') }}" class="img-fluid" alt="Recall Plot">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions Section -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Recent Predictions</h5>
+                    <div id="predictions">
+                        <!-- Predictions will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.error) {
+            alert(result.error);
+        } else {
+            const predictionsDiv = document.getElementById('predictions');
+            predictionsDiv.innerHTML = `
+                <div class="alert alert-${result.result === 'Cancerous' ? 'danger' : 'success'}">
+                    <h4>Result: ${result.result}</h4>
+                    <p>Confidence: ${result.confidence}</p>
+                    <p>Raw Probability: ${result.probability}</p>
+                    <p>Threshold Used: ${result.threshold_used}</p>
+                    <div class="mt-2">
+                        <h5>Debug Information:</h5>
+                        <pre class="bg-light p-2">${JSON.stringify(result.debug_info, null, 2)}</pre>
+                    </div>
+                    <img src="${result.image_path}" class="img-fluid mt-3" alt="Uploaded scan">
+                </div>
+            `;
+        }
+    } catch (error) {
+        alert('Error processing the image. Please try again.');
+    }
+});
+</script>
+{% endblock %} 

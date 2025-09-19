@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Lung Cancer Detection{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="display-4 mb-4">Welcome to Lung Cancer Detection System</h1>
+    <p class="lead mb-4">A comprehensive system for early detection of lung cancer using advanced AI technology.</p>
+    
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Admin Access</h5>
+                    <p class="card-text">Access administrative features and system management.</p>
+                    <a href="{{ url_for('admin') }}" class="btn btn-primary">Admin Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Physician Access</h5>
+                    <p class="card-text">Access patient data and perform cancer detection analysis.</p>
+                    <a href="{{ url_for('physician_login') }}" class="btn btn-primary">Physician Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
